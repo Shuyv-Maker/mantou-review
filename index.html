@@ -12,23 +12,19 @@
 
 <script>
 const form=document.forms[0],button=form.querySelector('button'),error=form.querySelector('.error');
-let data,progress=0;
-const packets=[{"vector":[210,208,167,2,226,81,213,160,133,58,233,99],"files":["a9750c12ff93.bin","c7bb8a5ab2c8.bin","0dc646657c68.bin","931313ba03df.bin","7a8e6c170a2a.bin"]},{"vector":[20,202,42,157,17,61,139,81,252,192,166,108],"files":["4b38c20a6a59.bin","4963541e6538.bin","d6991f6725a6.bin","d6c17861508e.bin"]},{"vector":[64,245,180,123,79,151,123,249,129,211,183,52],"files":["5336e6703875.bin","3305acd01176.bin","f35f001d1180.bin","1e8475e81dee.bin","5de50359c6cf.bin"]}];
+let data;
+const packets=[{"vector":[229,66,70,170,197,93,54,71,105,49,113,108],"files":["3beef6fc40e9.bin","74116f4a9f41.bin","edd3e26515ed.bin","e87c1b9fd81b.bin","8c961dca6ded.bin"]},{"vector":[167,82,99,6,93,48,180,129,248,39,241,181],"files":["ad66876589cc.bin","159b38ba4e55.bin","d889938dca83.bin","451391b9c90b.bin"]},{"vector":[45,213,35,162,70,27,222,23,51,238,201,225],"files":["09ebf5f62d4e.bin","f1e1eab4dd39.bin","c3d0396ecfaf.bin","45624d69f128.bin","cd42b2be0c71.bin"]}];
 const cache=new Map();
-const total=packets.reduce((v,p)=>v+p.files.length,0);
-let loading=false;
-function show(){if(loading)button.textContent='加载漫画 '+Math.floor(progress*100/total)+'%'}
 async function get(file){
  if(cache.has(file))return cache.get(file);
  const task=(async()=>{for(let i=0;i<3;i++){
- try{const r=await fetch('./'+file,{signal:AbortSignal.timeout(15000)});
- if(!r.ok)throw Error('fetch');let buf=await r.arrayBuffer();progress++;show();return buf
+ try{const r=await fetch('./'+file,{signal:AbortSignal.timeout(50000)});
+ if(!r.ok)throw Error('fetch');let buf=await r.arrayBuffer();return buf
  }catch(e){if(i===2){cache.delete(file);throw e}}
  }})();
  cache.set(file,task);return task;
 }
-function start(){packets.flatMap(p=>p.files).forEach(f=>get(f).catch(()=>{}))}
-form.elements.account.addEventListener('input',start,{once:true});
+get('studio-c133f1bde6.bin').catch(()=>{});
 if(!window.crypto?.subtle){error.textContent='请使用新版 Chrome 或 Edge 浏览器，通过 HTTPS 打开此页面。'}else{
  button.disabled=false;
  form.addEventListener('submit',async e=>{
@@ -36,24 +32,23 @@ if(!window.crypto?.subtle){error.textContent='请使用新版 Chrome 或 Edge �
    try{
     const seed=new TextEncoder().encode(form.elements.account.value.trim()+'\n'+form.elements.password.value.trim());
     const base=await crypto.subtle.importKey('raw',seed,'PBKDF2',false,['deriveKey']);
-    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array([114,175,98,142,69,137,0,19,219,201,3,171,49,18,197,218]),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array([47,114,179,214,125,250,171,122,173,37,159,226,189,238,55,117]),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     if(!data){
      button.textContent='正在加载漫画…';
-     const r=await fetch('./studio-ff51828303.bin');
-     if(!r.ok)throw Error('fetch');
-     data=await r.arrayBuffer();
-     if(data.byteLength!==8032){data=null;throw Error('incomplete')}
+     data=await get('studio-c133f1bde6.bin');
+     if(data.byteLength!==44145){data=null;throw Error('incomplete')}
     }
-    let html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array([71,28,239,168,199,53,161,144,195,128,99,35])},key,data));
-    loading=true;show();
-    const urls=await Promise.all(packets.map(async p=>{
-     const binary=await new Blob(await Promise.all(p.files.map(get))).arrayBuffer();
-     const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(p.vector)},key,binary);
-     return URL.createObjectURL(new Blob([raw],{type:'image/webp'}))
-    }));
-    urls.forEach((src,i)=>html=html.replace('_IMG'+(i+1)+'_',src));
+    let html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array([235,2,239,27,166,244,47,128,176,248,128,143])},key,data));
     form.reset();document.open();document.write(html);document.close();
-   }catch(e){loading=false;error.textContent=e.name==='OperationError'?'账号或密码有误，请重试。':'加载未完成，请检查网络后重试。';button.disabled=false;button.textContent='进入工作台'}
+    for(let i=0;i<packets.length;i++){
+      try{
+       const packet=packets[i];
+       const binary=await new Blob(await Promise.all(packet.files.map(get))).arrayBuffer();
+       const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(packet.vector)},key,binary);
+       window.upgradeArt('P0'+(i+1),URL.createObjectURL(new Blob([raw],{type:'image/webp'})));
+      }catch(err){console.warn('高清页加载失败，已保留预览。')}
+    }
+   }catch(e){error.textContent=e.name==='OperationError'?'账号或密码有误，请重试。':'加载未完成，请检查网络后重试。';button.disabled=false;button.textContent='进入工作台'}
  })
 }
 </script></body></html>
