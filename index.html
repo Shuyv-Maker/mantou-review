@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><title>馒头芝麻 · 知识漫画工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7ee;color:#27231e;font:17px/1.65 "Microsoft YaHei",sans-serif}main,header{max-width:1270px;width:92%;margin:auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}header{border-bottom:1px solid #bcb2a2;height:78px}header svg{width:42px;height:42px}header strong{font: bold 26px SimSun,serif}small,.muted{font-size:15px;color:#6d655b}h1,h2{font-family:SimSun,serif;margin:.28em 0;line-height:1.3}h1{font-size:clamp(31px,3.2vw,54px)}h2{font-size:32px}p{margin:.6em 0 1.3em}b,.error{color:#a14520}b{letter-spacing:.06em}button,input,textarea{font:inherit;padding:11px 17px;border:1px solid #b8af9e;border-radius:6px;background:#fffdf8;color:inherit}button{cursor:pointer;font-weight:bold}button:hover{border-color:#923b14;color:#923b14}button:disabled{opacity:.45;cursor:default}.go{background:#a4431b;border-color:#a4431b;color:white}.go:hover{background:#7f3013;color:white}label,input,textarea{display:block;width:100%}input,textarea{margin:6px 0 18px}a{color:#873616}form{max-width:470px;padding:5%}section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:3vh 0}img{max-width:100%;display:block;margin:auto;object-fit:contain}section>img{height:79vh;box-shadow:0 8px 30px #231b1320}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.cards img{height:min(34vh,340px);margin:0 auto 12px}.cards article{text-align:center;padding:12px;background:#f0eadd;border-bottom:2px solid #c6b9a1}.cards button{padding:2px 13px}nav{flex-wrap:wrap}aside{border-top:1px solid #bcb2a2;padding-top:18px}.spread{display:grid;grid-template-columns:2.2fr 1fr;gap:4%;align-items:center;padding:30px 0}.spread section{display:block}summary{cursor:pointer;color:#913910}details{margin:18px 0}textarea{height:100px;resize:vertical}.reading img{cursor:zoom-in}dialog{padding:0;border:0;background:none;max-height:100vh;max-width:100vw}dialog img{height:96vh;cursor:zoom-out}dialog::backdrop{background:#161411dc}hr{border:0;border-top:1px solid #c7bda9;margin:22px 0}.wide{width:100%}.tag{letter-spacing:.1em;color:#984423;font-size:15px}#log{line-height:2}.entry{padding:32px 0 0}#error{color:#a14520}
+@media(max-width:800px){section,.spread{display:block}header small{display:none}section>img{height:43vh}form{margin:auto}.cards{gap:5px}.cards article{padding:4px;font-size:13px}.cards img{height:auto}.cards button{padding:2px 6px}.row{flex-wrap:wrap}.reading img{height:54vh}header strong{font-size:21px}h2{font-size:26px}}
+</style><body><header><div class="row"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="64" height="64" rx="12" fill="#E9E2D4"/>
+  <path d="M13 42.5V24.8L22.3 36L32 21L42 36.2L51 24.8V42.5" stroke="#191816" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="14" r="5" fill="#C96D37"/>
+</svg>
+<strong>馒头芝麻</strong><small>知识漫画创作工作台</small></div><span class="tag">OPC 轻创赛道　/　评审体验版</span></header>
+<!--login--><main><section><img src="./cover.webp" alt="中外教育史漫画封面"><form method="post" action="./"><b>中外教育史　·　第 1 话</b><h1>第一课不在教室</h1><p>从三张乱序的原稿开始，和整理助手一起编好一话知识漫画。</p><label>测试账号<input name="account" autocomplete="username" required maxlength="100"></label><label>测试密码<input name="password" type="password" autocomplete="current-password" required maxlength="100"></label><p class="error" role="alert"><!--error--></p><button disabled class="go wide">进入工作台</button></form></section></main>
+
+<script>
+const form=document.forms[0],button=form.querySelector('button'),error=form.querySelector('.error');
+let data;
+if(!window.crypto?.subtle){error.textContent='请使用新版 Chrome 或 Edge 浏览器，通过 HTTPS 打开此页面。'}else{
+ button.disabled=false;
+ form.addEventListener('submit',async e=>{
+   e.preventDefault();button.disabled=true;button.textContent='正在验证…';error.textContent='';
+   try{
+    const seed=new TextEncoder().encode(form.elements.account.value.trim()+'\n'+form.elements.password.value.trim());
+    const base=await crypto.subtle.importKey('raw',seed,'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array([13,207,109,142,180,63,11,157,205,0,53,149,81,115,140,92]),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    if(!data){
+     button.textContent='正在加载漫画…';
+     const r=await fetch('./studio-7e8c5fc89d.bin');
+     if(!r.ok)throw Error('fetch');
+     data=await r.arrayBuffer();
+     if(data.byteLength!==1584139){data=null;throw Error('incomplete')}
+    }
+    const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array([235,191,195,235,182,167,172,54,93,241,143,71])},key,data));
+    form.reset();document.open();document.write(html);document.close();
+   }catch(e){error.textContent=e.name==='OperationError'?'账号或密码有误，请重试。':'加载未完成，请检查网络后重试。';button.disabled=false;button.textContent='进入工作台'}
+ })
+}
+</script></body></html>
