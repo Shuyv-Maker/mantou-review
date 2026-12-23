@@ -13,7 +13,7 @@
 <script>
 const form=document.forms[0],button=form.querySelector('button'),error=form.querySelector('.error');
 let data;
-const packets=[{"vector":[229,66,70,170,197,93,54,71,105,49,113,108],"files":["3beef6fc40e9.bin","74116f4a9f41.bin","edd3e26515ed.bin","e87c1b9fd81b.bin","8c961dca6ded.bin"]},{"vector":[167,82,99,6,93,48,180,129,248,39,241,181],"files":["ad66876589cc.bin","159b38ba4e55.bin","d889938dca83.bin","451391b9c90b.bin"]},{"vector":[45,213,35,162,70,27,222,23,51,238,201,225],"files":["09ebf5f62d4e.bin","f1e1eab4dd39.bin","c3d0396ecfaf.bin","45624d69f128.bin","cd42b2be0c71.bin"]}];
+const packets=[{"vector":[111,64,45,107,12,123,39,53,231,179,80,136],"files":["246df3f39e7d.bin","4faa83336b4b.bin","6df57fb98337.bin","0c780a41531d.bin","ea98b0340420.bin"]},{"vector":[172,82,25,153,63,243,213,28,107,209,88,76],"files":["22af7c11d1fb.bin","fa0f2d7f4f65.bin","94fe6d595db3.bin","629ae7de557f.bin"]},{"vector":[252,124,128,67,35,87,2,48,80,2,94,44],"files":["a09253a6649e.bin","144a718504a0.bin","8f239ba97048.bin","44e372e4387b.bin","1d5a295996b3.bin"]}];
 const cache=new Map();
 async function get(file){
  if(cache.has(file))return cache.get(file);
@@ -24,7 +24,7 @@ async function get(file){
  }})();
  cache.set(file,task);return task;
 }
-get('studio-c133f1bde6.bin').catch(()=>{});
+get('studio-e104af8629.bin').catch(()=>{});
 if(!window.crypto?.subtle){error.textContent='请使用新版 Chrome 或 Edge 浏览器，通过 HTTPS 打开此页面。'}else{
  button.disabled=false;
  form.addEventListener('submit',async e=>{
@@ -32,13 +32,13 @@ if(!window.crypto?.subtle){error.textContent='请使用新版 Chrome 或 Edge �
    try{
     const seed=new TextEncoder().encode(form.elements.account.value.trim()+'\n'+form.elements.password.value.trim());
     const base=await crypto.subtle.importKey('raw',seed,'PBKDF2',false,['deriveKey']);
-    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array([47,114,179,214,125,250,171,122,173,37,159,226,189,238,55,117]),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array([168,35,197,38,116,85,220,11,188,158,222,124,137,140,135,188]),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     if(!data){
      button.textContent='正在加载漫画…';
-     data=await get('studio-c133f1bde6.bin');
+     data=await get('studio-e104af8629.bin');
      if(data.byteLength!==44145){data=null;throw Error('incomplete')}
     }
-    let html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array([235,2,239,27,166,244,47,128,176,248,128,143])},key,data));
+    let html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array([221,252,153,84,14,206,108,179,133,133,39,223])},key,data));
     form.reset();document.open();document.write(html);document.close();
     for(let i=0;i<packets.length;i++){
       try{
