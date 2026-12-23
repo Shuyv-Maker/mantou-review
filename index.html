@@ -8,11 +8,27 @@
   <circle cx="50" cy="14" r="5" fill="#C96D37"/>
 </svg>
 <strong>馒头芝麻</strong><small>知识漫画创作工作台</small></div><span class="tag">OPC 轻创赛道　/　评审体验版</span></header>
-<!--login--><main><section><img src="./cover.webp" alt="中外教育史漫画封面"><form method="post" action="./"><b>中外教育史　·　第 1 话</b><h1>第一课不在教室</h1><p>从三张乱序的原稿开始，和整理助手一起编好一话知识漫画。</p><label>测试账号<input name="account" autocomplete="username" required maxlength="100"></label><label>测试密码<input name="password" type="password" autocomplete="current-password" required maxlength="100"></label><p class="error" role="alert"><!--error--></p><button disabled class="go wide">进入工作台</button></form></section></main>
+<!--login--><main><section><img src="./book.webp" alt="中外教育史漫画封面"><form method="post" action="./"><b>中外教育史　·　第 1 话</b><h1>第一课不在教室</h1><p>从三张乱序的原稿开始，和整理助手一起编好一话知识漫画。</p><label>测试账号<input name="account" autocomplete="username" required maxlength="100"></label><label>测试密码<input name="password" type="password" autocomplete="current-password" required maxlength="100"></label><p class="error" role="alert"><!--error--></p><button disabled class="go wide">进入工作台</button></form></section></main>
 
 <script>
 const form=document.forms[0],button=form.querySelector('button'),error=form.querySelector('.error');
-let data;
+let data,progress=0;
+const packets=[{"vector":[210,208,167,2,226,81,213,160,133,58,233,99],"files":["a9750c12ff93.bin","c7bb8a5ab2c8.bin","0dc646657c68.bin","931313ba03df.bin","7a8e6c170a2a.bin"]},{"vector":[20,202,42,157,17,61,139,81,252,192,166,108],"files":["4b38c20a6a59.bin","4963541e6538.bin","d6991f6725a6.bin","d6c17861508e.bin"]},{"vector":[64,245,180,123,79,151,123,249,129,211,183,52],"files":["5336e6703875.bin","3305acd01176.bin","f35f001d1180.bin","1e8475e81dee.bin","5de50359c6cf.bin"]}];
+const cache=new Map();
+const total=packets.reduce((v,p)=>v+p.files.length,0);
+let loading=false;
+function show(){if(loading)button.textContent='加载漫画 '+Math.floor(progress*100/total)+'%'}
+async function get(file){
+ if(cache.has(file))return cache.get(file);
+ const task=(async()=>{for(let i=0;i<3;i++){
+ try{const r=await fetch('./'+file,{signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error('fetch');let buf=await r.arrayBuffer();progress++;show();return buf
+ }catch(e){if(i===2){cache.delete(file);throw e}}
+ }})();
+ cache.set(file,task);return task;
+}
+function start(){packets.flatMap(p=>p.files).forEach(f=>get(f).catch(()=>{}))}
+form.elements.account.addEventListener('input',start,{once:true});
 if(!window.crypto?.subtle){error.textContent='请使用新版 Chrome 或 Edge 浏览器，通过 HTTPS 打开此页面。'}else{
  button.disabled=false;
  form.addEventListener('submit',async e=>{
@@ -20,17 +36,24 @@ if(!window.crypto?.subtle){error.textContent='请使用新版 Chrome 或 Edge �
    try{
     const seed=new TextEncoder().encode(form.elements.account.value.trim()+'\n'+form.elements.password.value.trim());
     const base=await crypto.subtle.importKey('raw',seed,'PBKDF2',false,['deriveKey']);
-    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array([13,207,109,142,180,63,11,157,205,0,53,149,81,115,140,92]),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array([114,175,98,142,69,137,0,19,219,201,3,171,49,18,197,218]),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     if(!data){
      button.textContent='正在加载漫画…';
-     const r=await fetch('./studio-7e8c5fc89d.bin');
+     const r=await fetch('./studio-ff51828303.bin');
      if(!r.ok)throw Error('fetch');
      data=await r.arrayBuffer();
-     if(data.byteLength!==1584139){data=null;throw Error('incomplete')}
+     if(data.byteLength!==8032){data=null;throw Error('incomplete')}
     }
-    const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array([235,191,195,235,182,167,172,54,93,241,143,71])},key,data));
+    let html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array([71,28,239,168,199,53,161,144,195,128,99,35])},key,data));
+    loading=true;show();
+    const urls=await Promise.all(packets.map(async p=>{
+     const binary=await new Blob(await Promise.all(p.files.map(get))).arrayBuffer();
+     const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(p.vector)},key,binary);
+     return URL.createObjectURL(new Blob([raw],{type:'image/webp'}))
+    }));
+    urls.forEach((src,i)=>html=html.replace('_IMG'+(i+1)+'_',src));
     form.reset();document.open();document.write(html);document.close();
-   }catch(e){error.textContent=e.name==='OperationError'?'账号或密码有误，请重试。':'加载未完成，请检查网络后重试。';button.disabled=false;button.textContent='进入工作台'}
+   }catch(e){loading=false;error.textContent=e.name==='OperationError'?'账号或密码有误，请重试。':'加载未完成，请检查网络后重试。';button.disabled=false;button.textContent='进入工作台'}
  })
 }
 </script></body></html>
